@@ -1,0 +1,44 @@
+Alice Full Duplex Chat Log
+Started: 2026-06-09T12:51:21
+
+2026-06-09T12:51:21 ==========================================================
+ALICE FULL DUPLEX SECURE CHAT
+==========================================================
+2026-06-09T12:51:21 [ALICE] Connecting to Bob at 127.0.0.1:9999...
+2026-06-09T12:51:22 [ALICE] Connected to Bob
+2026-06-09T12:51:22 ==========================================================
+SESSION BB84 KEY DISTRIBUTION STARTED
+==========================================================
+2026-06-09T12:51:22 [ALICE] Generating random bits...
+2026-06-09T12:51:23 [ALICE] 0101100011111110101000110001001111101010100100010101001000000101
+2026-06-09T12:51:23 [ALICE] Generating quantum bases using quantum walk...
+2026-06-09T12:51:24 [ALICE] + × + × + × × × + × + + + × + + × + × × + × + + + + + + × + × + + × + + × + + + + + × × + × + + + + × + × × + × × + + + + × × +
+2026-06-09T12:51:25 [ALICE] Encoding qubits with BB84 rules...
+2026-06-09T12:51:25 [ALICE] 64 qubits encoded.
+2026-06-09T12:51:25 [ALICE] Waiting for Bob bases and measurements...
+2026-06-09T12:51:43 [ALICE] Bob Bases:
+2026-06-09T12:51:43 [ALICE] × + × + × × + + + × + × + + × × + + × + × + + + × × × + × × × × × × + × × × + × × + + × + × + × × + × + × + + × × × × × × + + ×
+2026-06-09T12:51:43 [ALICE] Bob Results:
+2026-06-09T12:51:44 [ALICE] 1010100111111000101111111111001111111010100100000101011001001000
+2026-06-09T12:51:44 [ALICE] Generating shared session key...
+2026-06-09T12:51:44 [ALICE] 0111101111011111010001010100
+2026-06-09T12:51:45 [ALICE] Session key match percentage: 100.00%
+2026-06-09T12:51:45 [ALICE] AES-256 session key generated using SHA-256.
+2026-06-09T12:51:45 [ALICE] 00a15b0efccd58a2536ae768ca7919d644b4f4b5cd138f65013a0444752f23a0
+2026-06-09T12:51:46 [ALICE] Session key fingerprint: 00a15b0efccd58a2...
+2026-06-09T12:51:46 ==========================================================
+FULL DUPLEX CHAT STARTED
+==========================================================
+2026-06-09T12:51:46 [ALICE] Type a message anytime. Type 'exit' to close.
+2026-06-09T12:51:56 ==========================================================
+ALICE AES-256 ENCRYPTION
+==========================================================
+2026-06-09T12:51:56 [ALICE] Plaintext: Hey
+2026-06-09T12:51:56 [ALICE] Ciphertext: Yqx5FdbN+tF249sl8+CAtw==
+2026-06-09T12:51:56 [ALICE] Sending encrypted packet to Bob...
+2026-06-09T12:51:56 [ALICE] Encrypted message sent.
+2026-06-09T12:52:12 ==========================================================
+INCOMING MESSAGE FROM BOB
+==========================================================
+2026-06-09T12:52:12 [ALICE] Ciphertext received: XqglD4Z6kO0vi/ijfJZB/w==
+2026-06-09T12:52:12 [ALICE] Bob: Hi

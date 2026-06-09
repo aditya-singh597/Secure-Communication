@@ -5,33 +5,33 @@ Generation Attempt: 1
 Eavesdropper Simulation: False
 
 Alice Bits:
-1001001011101100001100000000010000100110111101010110000111101000
+0011101101101101000100011110110010001001100110101000100101110001
 
 Alice Bases:
-× × × + × × + + + × × + × + × + × × + × × × × × × × × + × × × + + + + × + × + × × + × + + + + + + × + × + × + × × × + × + + + +
++ + + + × + + + × + × × + × + + × × + + + × × × + + + + × × + + + + + × × + × + + + × × + + × + × × + + + × × × × + + + × + × ×
 
 Bob Bases:
-+ + × + × + × + + + + × + × × + + × + + × + × + × + + + × × + + + + × + + + + + × × × + × × × × + + × × × × × × + + + × + + + +
+× + × + × + + + × + + + + × + + + × + + × + + × × × + + + × × × + + + + + + + + + × × + × + + × + × × × + × × × × × × + × + + ×
 
 Bob Results:
-0001011010000000001001000100011000000010101111000010100110101000
+0011101101011101000101111010011110011001100010001010100100110001
 
 Shared Secret Key:
-010010001000001000011110001101000
+0110110111010011101100011000100101001
 
 Keys Match: True
 QBER: 0.00%
-Matching Bases: 33
-Discarded Bases: 31
+Matching Bases: 37
+Discarded Bases: 27
 
 AES-256 Key:
-b44622c6c970b685bfb16774f424480b8fced4cb3cc58922801a1a44c8037a31
+371ca1de886c96f00c0d6d53ae6e9b202a5634f838e6698ce9ccfd5ce0260a5a
 
 Plaintext:
 HELLO WORLD
 
 Encrypted Text:
-/ifbTW8zxmkJ5MMMvwfmHP6IVt8iuWWwr5LjUaOCgZM=
+y85ddRixM0KmeT7Uq7rfF6ibxmkuuTjbgDyXimTBvOU=
 
 Decrypted Text:
 HELLO WORLD

@@ -8,11 +8,28 @@ derivation, and AES encryption.
 from __future__ import annotations
 
 import secrets
+import threading
+import time
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 from typing import Iterable, Sequence
 
 import numpy as np
+
+
+_IO_LOCK = threading.RLock()
+
+try:
+    from colorama import Fore, Style, init as colorama_init
+
+    colorama_init(autoreset=True)
+except Exception:
+    class _NoColor:
+        BLACK = RED = GREEN = YELLOW = BLUE = MAGENTA = CYAN = WHITE = ""
+        RESET = RESET_ALL = BRIGHT = DIM = NORMAL = ""
+
+    Fore = Style = _NoColor()
 
 
 RECTILINEAR_BASIS = "+"
@@ -70,6 +87,110 @@ def bases_to_string(bases: Iterable[str]) -> str:
     """Convert basis symbols into a readable spaced string."""
 
     return " ".join(bases)
+
+
+def current_timestamp() -> str:
+    """Return a human-readable timestamp for terminal logs and JSON packets."""
+
+    return datetime.now().isoformat(timespec="seconds")
+
+
+def display_timestamp() -> str:
+    """Return a compact 12-hour timestamp for live terminal events."""
+
+    return datetime.now().strftime("%I:%M:%S %p")
+
+
+def divider(title: str | None = None, width: int = 58) -> str:
+    """Create a clean terminal section divider."""
+
+    line = "=" * width
+    if not title:
+        return line
+    return f"{line}\n{title}\n{line}"
+
+
+def append_log(log_file: str | Path, message: str) -> None:
+    """Append one timestamped event to a log file."""
+
+    target = Path(log_file)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with _IO_LOCK:
+            with target.open("a", encoding="utf-8") as file:
+                file.write(f"{message}\n")
+    except OSError:
+        # Logging should never take down the chat session. The terminal still
+        # shows the event if a file is temporarily locked by the OS or editor.
+        pass
+
+
+def reset_log_file(log_file: str | Path, title: str) -> None:
+    """Start a fresh log file for a new Alice or Bob run."""
+
+    target = Path(log_file)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    header = f"{title}\nStarted: {current_timestamp()}\n\n"
+    try:
+        with _IO_LOCK:
+            target.write_text(header, encoding="utf-8")
+    except OSError:
+        temp_target = target.with_name(f".{target.name}.tmp")
+        try:
+            with _IO_LOCK:
+                temp_target.write_text(header, encoding="utf-8")
+                temp_target.replace(target)
+        except OSError:
+            append_log(target, f"\n{header}")
+
+
+def log_event(
+    role: str,
+    message: str,
+    color: str = "",
+    log_file: str | Path | None = None,
+    delay: float = 0.0,
+) -> None:
+    """Print a colored terminal event and optionally store it in a log file."""
+
+    timestamp = f"[{display_timestamp()}] "
+    prefix = f"[{role}] " if role else ""
+    printable_message = f"{color}{timestamp}{prefix}{message}{Style.RESET_ALL}"
+
+    with _IO_LOCK:
+        print(printable_message, flush=True)
+        if log_file is not None:
+            append_log(log_file, f"{current_timestamp()} {prefix}{message}")
+
+    if delay > 0:
+        time.sleep(delay)
+
+
+def log_divider(
+    title: str,
+    color: str = "",
+    log_file: str | Path | None = None,
+    delay: float = 0.0,
+) -> None:
+    """Print a colored divider section and optionally write it to a log file."""
+
+    section = divider(title)
+
+    with _IO_LOCK:
+        print(f"{color}{section}{Style.RESET_ALL}", flush=True)
+        if log_file is not None:
+            append_log(log_file, f"{current_timestamp()} {section}")
+
+    if delay > 0:
+        time.sleep(delay)
+
+
+def key_fingerprint(aes_key_hex: str, visible_chars: int = 16) -> str:
+    """Return a short display fingerprint instead of showing only raw key text."""
+
+    if len(aes_key_hex) <= visible_chars:
+        return aes_key_hex
+    return f"{aes_key_hex[:visible_chars]}..."
 
 
 def normalize_aes_key(key: bytes | str) -> bytes:

@@ -1,163 +1,235 @@
 # Secure Data Encryption Using AES-256 and Quantum Techniques
 
-This mini project demonstrates an end-to-end secure communication workflow using BB84 Quantum Key Distribution, quantum-walk-based random basis generation, and AES-256 encryption.
+This project demonstrates a real-time distributed secure communication system using Python TCP sockets, BB84 Quantum Key Distribution simulation, quantum-walk-based random basis generation, and AES-256 encryption.
 
-It is designed for a 2nd semester interdisciplinary engineering demonstration and viva. The implementation is educational, modular, beginner-friendly, and suitable for GitHub upload.
+Bob runs as the server on one terminal or device. Alice runs as the client on another terminal or device. They perform BB84 key generation once during session setup, derive one AES-256 session key, and then both sides can send and receive encrypted messages at the same time using Python threads.
 
-## Objectives
+## New Architecture
 
-- Generate random BB84 bases using Qiskit quantum circuits.
-- Simulate Alice and Bob communicating over a quantum channel.
-- Perform BB84 basis comparison and key sifting.
-- Convert the sifted shared key into a 256-bit AES key using SHA-256.
-- Encrypt and decrypt messages using AES-256 CBC mode.
-- Visualize basis generation, basis matching, and key statistics.
-- Provide both a command-line program and a Streamlit GUI.
+```text
+Alice Device / Terminal                      Bob Device / Terminal
+------------------------                     ----------------------
+alice.py                                     bob.py
+TCP client                                   TCP server
+One-time BB84 setup               ----->     Generates Bob bases
+Derives AES-256 session key        <-----    Sends Bob bases/results
+Send thread encrypts messages      <---->    Send thread encrypts messages
+Receive thread decrypts live       <---->    Receive thread decrypts live
+```
 
-## Technologies Used
-
-- Python 3.10+
-- Qiskit
-- qiskit-aer
-- PyCryptodome
-- NumPy
-- Matplotlib
-- Streamlit
-- hashlib and base64 from the Python standard library
-
-## Concepts Used
-
-- Quantum Walk based random basis generation
-- Superposition
-- Hadamard gate
-- Quantum randomness
-- BB84 Quantum Key Distribution
-- Quantum channel simulation
-- Classical channel simulation
-- Basis matching
-- Sifting process
-- SHA-256 key derivation
-- AES-256 CBC encryption and decryption
-- PKCS7 padding
-- Initialization Vector (IV)
+Bob is the server because he waits for incoming communication. Alice is the client because she initiates the connection.
 
 ## Project Structure
 
 ```text
 Project/
-├── quantum_walk.py
-├── bb84_protocol.py
-├── key_generation.py
-├── aes_encryption.py
-├── aes_decryption.py
-├── utils.py
-├── main.py
-├── app.py
-├── requirements.txt
-├── README.md
-└── outputs/
+|-- alice.py
+|-- bob.py
+|-- quantum_walk.py
+|-- bb84_protocol.py
+|-- key_generation.py
+|-- aes_encryption.py
+|-- aes_decryption.py
+|-- socket_utils.py
+|-- utils.py
+|-- main.py
+|-- app.py
+|-- requirements.txt
+|-- README.md
+`-- outputs/
 ```
 
-## Installation
+## Technologies Used
 
-Create and activate a virtual environment:
+- Python 3.10+
+- Python sockets with `socket.AF_INET` and `socket.SOCK_STREAM`
+- Qiskit and qiskit-aer
+- PyCryptodome
+- NumPy
+- Matplotlib
+- Streamlit
+- Colorama
+- JSON, hashlib, base64, and datetime from the Python standard library
+
+## Concepts Used
+
+- Client-server socket programming
+- Full-duplex communication with Python threading
+- TCP communication
+- JSON packet transfer
+- Quantum Walk based random basis generation
+- Hadamard gate and superposition
+- BB84 Quantum Key Distribution
+- Basis matching and sifting
+- SHA-256 key derivation
+- AES-256 CBC encryption
+- Random IV generation
+- PKCS7 padding
+
+## Socket Programming Explanation
+
+The upgraded system uses TCP sockets.
+
+- `socket.AF_INET` means IPv4 networking.
+- `socket.SOCK_STREAM` means TCP.
+- `127.0.0.1` means localhost, used when Alice and Bob run on the same computer.
+- `0.0.0.0` means Bob listens on all network interfaces.
+- Port `9999` identifies the secure communication service.
+- JSON packets are sent with a 4-byte length prefix so complete messages are received reliably.
+
+## Message Transfer Format
+
+Alice sends encrypted data as JSON:
+
+```json
+{
+    "type": "ENCRYPTED_MESSAGE",
+    "sender": "Alice",
+    "timestamp": "2026-05-28T10:30:00",
+    "algorithm": "AES-256-CBC",
+    "ciphertext": "...",
+    "iv": "...",
+    "key_fingerprint": "..."
+}
+```
+
+The ciphertext and IV are base64 encoded.
+
+## Installation
 
 ```bash
 cd Project
 python -m venv .venv
 .venv\Scripts\activate
-```
-
-Install dependencies:
-
-```bash
 pip install -r requirements.txt
 ```
 
-Recent Qiskit versions keep the Aer simulator in the separate `qiskit-aer`
-package, so it is included in `requirements.txt`.
+Recent Qiskit versions keep the Aer simulator in the separate `qiskit-aer` package, so it is included in `requirements.txt`.
 
-## How to Run
+## How to Run on One Computer
 
-Run the command-line demonstration:
+Open two terminals in the `Project` folder.
+
+STEP 1: Run Bob server
+
+```bash
+python bob.py
+```
+
+STEP 2: Run Alice client
+
+```bash
+python alice.py
+```
+
+After the one-time BB84 handshake, both terminals will prompt for runtime messages:
+
+```text
+[ALICE] Message:
+[BOB] Message:
+```
+
+Type any message, press Enter, and type `exit` on either terminal when finished. Both sides have a send thread and receive thread, so Alice and Bob can type while incoming messages are decrypted live.
+
+Fast mode without artificial delays is useful for quick testing:
+
+```bash
+python bob.py --fast
+python alice.py --fast
+```
+
+## LAN / Same WiFi Setup
+
+Use this when Alice and Bob are on two different devices connected to the same WiFi.
+
+1. On Bob's device, find the local IP address.
+
+Windows:
+
+```bash
+ipconfig
+```
+
+Look for the IPv4 address, for example `192.168.1.25`.
+
+2. On Bob's device, start the server:
+
+```bash
+python bob.py
+```
+
+3. On Alice's device, connect to Bob's IP:
+
+```bash
+python alice.py --host 192.168.1.25
+```
+
+If the connection fails, check that both devices are on the same WiFi, port `9999` is allowed by the firewall, and Bob is running before Alice.
+
+## Distributed Workflow
+
+1. Bob starts the TCP server and waits for Alice.
+2. Alice connects to Bob.
+3. Alice generates random bits and quantum bases once.
+4. Alice sends an educational BB84 simulation packet to Bob.
+5. Bob generates his own random bases.
+6. Bob measures the simulated qubits.
+7. Bob performs basis comparison and sifting.
+8. Alice and Bob derive the same shared secret key.
+9. SHA-256 converts the shared key into a 256-bit AES session key.
+10. Alice starts a send thread and receive thread.
+11. Bob starts a send thread and receive thread.
+12. Either side can type a message at any time.
+13. Each message is encrypted with AES-256 CBC using a fresh IV.
+14. The peer decrypts and displays the plaintext live.
+15. If either side types `exit`, an exit packet is sent and both programs close cleanly.
+
+## Terminal Output
+
+Alice and Bob both display:
+
+- One-time BB84 setup
+- Shared session key generation
+- AES-256 session key
+- Outgoing plaintext and ciphertext
+- Incoming ciphertext
+- Recovered plaintext
+- Exit and disconnect events
+
+## Logs
+
+Each run creates logs:
+
+- `outputs/alice_logs.txt`
+- `outputs/bob_logs.txt`
+
+The logs contain timestamps, communication events, generated keys, ciphertext, and decryption status.
+
+## Original Single-Terminal Demo
+
+The original workflow is still available:
 
 ```bash
 python main.py
 ```
 
-Run with a custom message:
-
-```bash
-python main.py --message "CONFIDENTIAL DATA" --qubits 96
-```
-
-Run with simulated channel noise:
-
-```bash
-python main.py --noise 0.05
-```
-
-Run the Streamlit GUI:
+The Streamlit GUI is still available:
 
 ```bash
 streamlit run app.py
 ```
 
-## Flow Explanation
-
-1. Alice generates random classical bits.
-2. Alice generates random BB84 bases using the quantum walk module.
-3. Alice encodes each bit into a Qiskit quantum circuit.
-4. Bob independently generates random bases.
-5. Bob measures the incoming qubits using his chosen bases.
-6. Alice and Bob publicly compare only their basis choices.
-7. Matching-basis positions are retained during sifting.
-8. The sifted bit string becomes the shared secret key.
-9. SHA-256 converts the shared secret into a 256-bit AES key.
-10. AES-256 CBC encrypts the plaintext with a random IV.
-11. The receiver decrypts the ciphertext using the same AES key.
-
-## Example Output
-
-```text
-Alice Bits:
-10110101
-
-Alice Bases:
-+ × + × + +
-
-Bob Bases:
-+ × × × + +
-
-Bob Results:
-10100111
-
-Shared Secret Key:
-10101
-
-AES-256 Key:
-<sha256-derived key>
-
-Plaintext:
-HELLO WORLD
-
-Encrypted Text:
-<base64 ciphertext>
-
-Decrypted Text:
-HELLO WORLD
-```
-
 ## Output Screenshots
 
-Add screenshots of the terminal output and Streamlit GUI here after running the project.
+Add screenshots here after running:
 
-Generated visualization files are saved in `outputs/`:
-
-- `basis_distribution.png`
-- `basis_matching.png`
-- `key_statistics.png`
-- `sample_output.txt`
+- Bob waiting for Alice
+- Alice connected to Bob
+- BB84 key distribution logs
+- AES encryption packet
+- Full-duplex send/receive terminals
+- Incoming decrypted messages on both sides
+- Streamlit GUI if used
 
 ## Applications
 
@@ -171,13 +243,13 @@ Generated visualization files are saved in `outputs/`:
 
 ## Advantages
 
-- High security
+- Real-time client-server communication
+- High security demonstration
 - Quantum-safe communication model
 - Strong randomness from quantum measurement
 - AES-256 data protection
-- Secure key exchange using BB84
-- Protection against unauthorized access
-- Modular and easy to demonstrate
+- Secure key exchange simulation using BB84
+- Clear terminal visualization for viva presentation
 
 ## Future Scope
 
@@ -185,19 +257,21 @@ Generated visualization files are saved in `outputs/`:
 - Quantum internet integration
 - Post-quantum cryptography hybrid models
 - Advanced eavesdropping detection
-- Hybrid classical-quantum systems
-- Improved quantum noise models
-- Network-based secure messaging demo
+- Multi-client Bob server
+- Chat-style repeated secure messaging
+- GUI dashboard for Alice and Bob
+- Network packet visualization
 
 ## Viva Notes
 
 - BB84 is used to generate a shared secret key, not to encrypt the message directly.
 - The Hadamard gate creates superposition, which produces quantum randomness after measurement.
-- Basis matching is the reason Alice and Bob can agree on the same secret bits.
+- Basis matching allows Alice and Bob to retain only compatible measurement positions.
 - Sifting discards mismatched-basis measurements.
-- AES-256 is used because it is fast, widely trusted, and practical for real data encryption.
+- AES-256 encrypts the actual message because it is fast and practical for classical data.
 - SHA-256 converts the variable-length BB84 key into a fixed 256-bit AES key.
+- The socket layer demonstrates classical communication between two systems.
 
 ## Security Note
 
-This is an educational simulation. Real QKD systems require specialized optical hardware, authenticated classical channels, rigorous privacy amplification, and physical eavesdropping analysis.
+This is an educational simulation. It does not implement a real optical quantum channel, authenticated classical channel, privacy amplification, or physical eavesdropping analysis. The distributed BB84 packet synchronizes the simulation so both terminals can demonstrate identical shared-key generation.

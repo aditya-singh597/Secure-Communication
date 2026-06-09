@@ -1,0 +1,45 @@
+Bob Full Duplex Chat Log
+Started: 2026-06-09T12:50:49
+
+2026-06-09T12:50:49 ==========================================================
+BOB FULL DUPLEX SECURE CHAT
+==========================================================
+2026-06-09T12:50:50 [BOB] Server listening on 0.0.0.0:9999
+2026-06-09T12:50:50 [BOB] Waiting for Alice...
+2026-06-09T12:51:22 [BOB] Alice connected from 127.0.0.1:49313
+2026-06-09T12:51:22 ==========================================================
+SESSION BB84 KEY DISTRIBUTION STARTED
+==========================================================
+2026-06-09T12:51:25 [BOB] Received Alice quantum-channel simulation packet.
+2026-06-09T12:51:26 [BOB] Alice Bits:
+2026-06-09T12:51:26 [BOB] 0101100011111110101000110001001111101010100100010101001000000101
+2026-06-09T12:51:26 [BOB] Alice Bases:
+2026-06-09T12:51:27 [BOB] + × + × + × × × + × + + + × + + × + × × + × + + + + + + × + × + + × + + × + + + + + × × + × + + + + × + × × + × × + + + + × × +
+2026-06-09T12:51:27 [BOB] Generating quantum bases...
+2026-06-09T12:51:28 [BOB] × + × + × × + + + × + × + + × × + + × + × + + + × × × + × × × × × × + × × × + × × + + × + × + × × + × + × + + × × × × × × + + ×
+2026-06-09T12:51:29 [BOB] Measuring received qubits...
+2026-06-09T12:51:39 [BOB] 1010100111111000101111111111001111111010100100000101011001001000
+2026-06-09T12:51:40 [BOB] Performing basis comparison and sifting...
+2026-06-09T12:51:40 [BOB] Generating shared session key...
+2026-06-09T12:51:40 [BOB] 0111101111011111010001010100
+2026-06-09T12:51:41 [BOB] Session key match percentage: 100.00%
+2026-06-09T12:51:41 [BOB] Matching bases: 28 | Discarded bases: 36
+2026-06-09T12:51:42 [BOB] AES-256 session key generated using SHA-256.
+2026-06-09T12:51:42 [BOB] 00a15b0efccd58a2536ae768ca7919d644b4f4b5cd138f65013a0444752f23a0
+2026-06-09T12:51:42 [BOB] Session key fingerprint: 00a15b0efccd58a2...
+2026-06-09T12:51:43 ==========================================================
+FULL DUPLEX CHAT STARTED
+==========================================================
+2026-06-09T12:51:43 [BOB] Type a message anytime. Type 'exit' to close.
+2026-06-09T12:51:56 ==========================================================
+INCOMING MESSAGE FROM ALICE
+==========================================================
+2026-06-09T12:51:56 [BOB] Ciphertext received: Yqx5FdbN+tF249sl8+CAtw==
+2026-06-09T12:51:56 [BOB] Alice: Hey
+2026-06-09T12:52:12 ==========================================================
+BOB AES-256 ENCRYPTION
+==========================================================
+2026-06-09T12:52:12 [BOB] Plaintext: Hi
+2026-06-09T12:52:12 [BOB] Ciphertext: XqglD4Z6kO0vi/ijfJZB/w==
+2026-06-09T12:52:12 [BOB] Sending encrypted packet to Alice...
+2026-06-09T12:52:12 [BOB] Encrypted message sent.
