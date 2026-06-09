@@ -11,7 +11,7 @@ Alice Device / Terminal                      Bob Device / Terminal
 ------------------------                     ----------------------
 alice.py                                     bob.py
 TCP client                                   TCP server
-One-time BB84 setup               ----->     Generates Bob bases
+One-time BB84 setup                ----->     Generates Bob bases
 Derives AES-256 session key        <-----    Sends Bob bases/results
 Send thread encrypts messages      <---->    Send thread encrypts messages
 Receive thread decrypts live       <---->    Receive thread decrypts live
